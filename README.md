@@ -54,7 +54,7 @@ Other Bazzite images, kernels, firmware and Legion Go models need independent te
 3. Paste this link and confirm:
 
    ```
-   https://github.com/onullusoy/legion-decky/releases/download/v1.1.6/LegionDecky-1.1.6.zip
+   https://github.com/onullusoy/legion-decky/releases/download/v1.1.7/LegionDecky-1.1.7.zip
    ```
 
 4. Open **Decky → Legion Decky**.

@@ -1,6 +1,7 @@
 {
   "name": "legion-decky",
-  "version": "1.1.6",
+  "version": "1.1.7",
+  "repository": "https://github.com/onullusoy/legion-decky",
   "description": "Legion Go controls for Bazzite",
   "type": "module",
   "scripts": {
