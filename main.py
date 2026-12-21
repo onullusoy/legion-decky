@@ -11,6 +11,8 @@ import logging
 
 import decky
 import battery_charge
+import temperatures
+import tdp_control
 import fan_capability
 import fan_control
 import fan_presets
@@ -236,6 +238,14 @@ class Plugin:
     def _night_mode_blocks_lighting(self):
         state = settings.get_settings().get('nightMode')
         return isinstance(state, dict) and (state.get('active') is True or state.get('pending') is True)
+
+    async def power_limit(self, action, game, watts=None):
+        if not hasattr(self, "_power_profiles"):
+            self._power_profiles = tdp_control.PowerProfiles(settings)
+        return await self._power_profiles.request(action, game, watts)
+
+    async def get_temperatures(self):
+        return await asyncio.to_thread(temperatures.read_temperatures)
 
     async def get_system_diagnostics(self):
         loop = asyncio.get_running_loop()
@@ -482,6 +492,8 @@ class Plugin:
     # Function called first during the unload process, utilize this to handle your plugin being removed
     async def _unload(self):
         decky.logger.info("Legion Decky shutting down")
+        if hasattr(self, "_power_profiles"):
+            await self._power_profiles.request("sync", "default")
         task = getattr(self, '_device_automation_task', None)
         if task is not None:
             task.cancel()

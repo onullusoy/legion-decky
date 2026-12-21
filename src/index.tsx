@@ -11,6 +11,8 @@ import PowerLedPanel from './components/PowerLedPanel';
 import AcpiCallPanel from './components/AcpiCallPanel';
 import FanPanel from './components/fan/FanPanel';
 import ErrorBoundary from './components/ErrorBoundary';
+import PowerLimitPanel from './components/PowerLimitPanel';
+import TemperatureReadout from './components/TemperatureReadout';
 import VersionPanel from './components/OtaUpdates';
 import CommunityFeatures from './components/CommunityFeatures';
 import ChargePanel from './components/ChargePanel';
@@ -18,17 +20,17 @@ import { GyroPanel, TouchpadPanel } from './components/ControllerPanel';
 import { FanAutomationPanel, NightModePanel, ResumeHealthPanel, SleepHistoryPanel } from './components/AutomationPanel';
 import logo from '../assets/Icon.png';
 
-type Page = 'home' | 'fan' | 'lighting' | 'power' | 'controller' | 'system' |
+type Page = 'home' | 'tdp' | 'fan' | 'lighting' | 'power' | 'controller' | 'system' |
   'awakeLed' | 'sleepLed' | 'rgb' | 'night' | 'charge' | 'automation' | 'sleepHistory' |
   'touchpad' | 'gyro' | 'diagnostics' | 'resume' | 'support';
 const PARENTS: Partial<Record<Page, Page>> = {
-  fan:'home', lighting:'home', power:'home', controller:'home', system:'home',
+  tdp:'home', fan:'home', lighting:'home', power:'home', controller:'home', system:'home',
   awakeLed:'lighting', sleepLed:'lighting', rgb:'lighting', night:'lighting',
   charge:'power', automation:'power', sleepHistory:'power',
   touchpad:'controller', gyro:'controller', diagnostics:'system', resume:'system', support:'system'
 };
 const TITLES: Record<Page, string> = {
-  home:'Device settings', fan:'Fan Control', lighting:'Lighting', power:'Battery & Power',
+  home:'Device settings', tdp:'Power limit (W)', fan:'Fan Control', lighting:'Lighting', power:'Battery & Power',
   controller:'Controller', system:'System', awakeLed:'Power button LED', sleepLed:'Sleep LED',
   rgb:'Joystick RGB', night:'Night mode', charge:'Charge limit', automation:'Automatic fan profiles',
   sleepHistory:'Sleep battery use', touchpad:'Touchpad pointer', gyro:'Gyro test',
@@ -60,10 +62,14 @@ const Content: FC = memo(() => {
   const navigate = (target: Page) => <PanelSectionRow key={target}>
     <ButtonItem layout="below" onClick={() => setPage(target)}>{TITLES[target]}</ButtonItem>
   </PanelSectionRow>;
-  const submenu = (items: Page[]) => <PanelSection title={TITLES[page]}>{items.map(navigate)}</PanelSection>;
+  const submenu = (items: Page[]) => <PanelSection title={TITLES[page]}>
+    {page === 'home' && <TemperatureReadout />}
+    {items.map(navigate)}
+  </PanelSection>;
   let content;
   switch (page) {
-    case 'home': content = <>{submenu(['fan', 'lighting', 'power', 'controller', 'system'])}<VersionPanel /></>; break;
+    case 'home': content = <>{submenu(['tdp', 'fan', 'lighting', 'power', 'controller', 'system'])}<VersionPanel /></>; break;
+    case 'tdp': content = <PowerLimitPanel />; break;
     case 'fan': content = <FanPanel />; break;
     case 'lighting': content = <>
       <PowerLedPanel />

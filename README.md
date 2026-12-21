@@ -23,6 +23,8 @@ A [Decky Loader](https://decky.xyz) plugin for Gaming Mode.
 
 | | Menu | What you get |
 | --- | --- | --- |
+| 🌡️ | **Home** | Live CPU (Tctl) and GPU (edge) temperatures in °C, refreshed every two seconds while visible. A dash indicates a missing reading. |
+| ⚡ | **Power limit (W)** | Set a TDP limit, choose 15, 20 or 25 W, or save a preset for the current Steam game. |
 | 🌀 | **Fan Control** | 3 editable profiles, inline temperature sliders, reset to recommended, firmware read-back verification |
 | 💡 | **Lighting** | Awake / sleep power LED, joystick RGB, recoverable night mode |
 | 🔋 | **Battery & Power** | 80% charge limit, opt-in AC / battery fan profiles, sleep battery summary |
@@ -37,8 +39,9 @@ Everything is controller-friendly: each control has its own page, with a Back ac
 | --- | --- |
 | Hardware | Lenovo Legion Go 8APU1 (83E1) |
 | BIOS | N3CN39WW |
-| OS | Bazzite deck-gnome 45.20261115 |
-| Kernel | 7.3.4-ogc6.1.fc45.x86_64 |
+| OS | Bazzite deck-gnome 45.20261221 |
+| Kernel | 7.3.9-ogc1.1.fc45.x86_64 |
+| Decky Loader | 4.0.0 |
 | Input / power | InputPlumber, PowerStation, SteamOS Manager |
 
 Other Bazzite images, kernels, firmware and Legion Go models need independent testing. Reports are welcome!
@@ -54,7 +57,7 @@ Other Bazzite images, kernels, firmware and Legion Go models need independent te
 3. Paste this link and confirm:
 
    ```
-   https://github.com/onullusoy/legion-decky/releases/download/v1.1.7/LegionDecky-1.1.7.zip
+   https://github.com/onullusoy/legion-decky/releases/download/v1.1.8/LegionDecky-1.1.8.zip
    ```
 
 4. Open **Decky → Legion Decky**.
@@ -92,6 +95,15 @@ Want an archive instead of installing? Run `pnpm package` and find it in `artifa
 
 The curve is always non-decreasing, with at least 87% at 70–80 °C and 100% at 90–100 °C. Values are firmware control values, not measured RPM, and firmware thermal protections stay on. The recommended curve is a conservative starting point from the tested unit, not a claim of optimal cooling for every device.
 
+## Power limits on Bazzite
+
+Open **Power limit (W)**, select a wattage and choose **Apply … W now** to change the current limit.
+With a game running, **Save … W for this game** applies the limit and remembers the Steam app ID.
+Use **Remove game preset** to stop automatic application. Exiting a game restores the prior
+limit if the power source and active limit are unchanged. The plugin checks the preset again
+15 seconds after the game starts in case the firmware resets the limit. The slider uses the range
+reported by PowerStation within 5–30 W. Actual power draw can vary from the target.
+
 ## 🔍 Good to know
 
 - **Lighting:** RGB changes need an explicit Apply. Night mode snapshots all lighting before changing it and restores it afterwards.
@@ -109,7 +121,7 @@ The curve is always non-decreasing, with at least 87% at 70–80 °C and 100% at
 | Fan curve write and firmware read-back | Long gaming sessions across thermal / power conditions |
 | Switching between profiles, persistence, invalid-curve rejection | Suspend/resume for every setting |
 | Power LED changes, charge-limit state changes | Rebuilding fan support across kernel upgrades |
-| 99 automated tests | Controller layout across Steam / Decky versions |
+| 107 automated tests | Controller layout across Steam / Decky versions |
 
 The tested unit exposes no fan RPM through standard hwmon, so a successful read-back confirms the requested table, not the physical fan speed.
 
