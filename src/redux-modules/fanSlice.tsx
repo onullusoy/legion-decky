@@ -83,14 +83,15 @@ export const fanSlice = createSlice({
   },
   extraReducers: builder => {
     builder.addCase(setInitialState, (state, action) => {
+      state.supportsCustomFanCurves = Boolean(action.payload.supportsCustomFanCurves);
+      // A pending save is newer than the settings just read.
+      if (state.saveBusy) return;
       state.fanProfiles = cloneDeep(action.payload.fan || { default: DEFAULT_FAN_VALUES });
       if (!state.fanProfiles.default) state.fanProfiles.default = { ...DEFAULT_FAN_VALUES };
       state.customFanCurvesEnabled = Boolean(action.payload.customFanCurvesEnabled);
       state.fanPerGameProfilesEnabled = Boolean(action.payload.fanPerGameProfilesEnabled);
-      state.supportsCustomFanCurves = Boolean(action.payload.supportsCustomFanCurves);
       state.quickProfiles = cloneDeep(action.payload.bazziteFanProfiles || initialSlots(state.fanProfiles.default));
       state.activeQuickProfile = action.payload.bazziteActiveFanProfile || '1';
-      state.saveBusy = false;
       state.saveError = null;
     });
   }
