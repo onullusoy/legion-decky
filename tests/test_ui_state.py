@@ -19,3 +19,6 @@ class UiStateTests(unittest.TestCase):
 
     def test_reload_keeps_unsaved_fan_edit(self):
         self.run_scenario("reloadKeepsUnsavedFanEdit")
+
+    def test_night_mode_refreshes_lighting_page(self):
+        self.run_scenario("nightModeRefreshesLightingPage")

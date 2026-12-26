@@ -32,6 +32,7 @@ function colorHue(color: Color): number {
 export function SleepLighting({ initial }: { initial: SleepLedStatus }) {
   const [state, setState] = useState(initial);
   const [busy, setBusy] = useState(false);
+  useEffect(() => { setState(initial); }, [initial]);
   const update = async (enabled: boolean) => {
     if (busy) return;
     setBusy(true);
@@ -57,6 +58,16 @@ export function JoystickLighting({ initial }: { initial: RgbStatus }) {
   const [hue, setHue] = useState(colorHue(color));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string>();
+  useEffect(() => {
+    // Follow the device, except for slider changes that have not been applied.
+    if (brightness === (state.brightness ?? 0)) setBrightness(initial.brightness ?? 0);
+    if (hue === colorHue(state.color ?? { red: 100, green: 100, blue: 100 })) {
+      const next = initial.color ?? { red: 100, green: 100, blue: 100 };
+      setColor(next); setHue(colorHue(next));
+    }
+    if (initial !== state) setMessage(undefined);
+    setState(initial);
+  }, [initial]);
   const apply = async (nextColor: Color = color) => {
     if (busy || !state.writable) return;
     setBusy(true); setMessage(undefined);
@@ -107,7 +118,7 @@ export function SystemDiagnostics({ initial }: { initial: Diagnostics }) {
   </PanelSection>;
 }
 
-export default function CommunityFeatures({ view }: { view: 'sleep' | 'rgb' | 'lighting' | 'diagnostics' }) {
+export default function CommunityFeatures({ view, revision }: { view: 'sleep' | 'rgb' | 'lighting' | 'diagnostics'; revision?: number }) {
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [error, setError] = useState<string>();
   useEffect(() => {
@@ -115,7 +126,7 @@ export default function CommunityFeatures({ view }: { view: 'sleep' | 'rgb' | 'l
     call<[], Snapshot>('get_community_features').then(value => { if (active) setSnapshot(value); })
       .catch(() => { if (active) setError('Additional device features could not be loaded.'); });
     return () => { active = false; };
-  }, []);
+  }, [revision]);
   if (!snapshot) return <PanelSection title="Device features"><PanelSectionRow><Field label="Status">{error || 'Loading…'}</Field></PanelSectionRow></PanelSection>;
   if (view === 'sleep') return <SleepLighting initial={snapshot.sleep_led} />;
   if (view === 'rgb') return <JoystickLighting initial={snapshot.rgb} />;

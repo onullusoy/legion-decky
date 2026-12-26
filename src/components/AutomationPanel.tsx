@@ -18,7 +18,7 @@ function useAutomationStatus() {
   return { state, setState, error, setError };
 }
 
-export function NightModePanel() {
+export function NightModePanel({ onChanged }: { onChanged?: () => void }) {
   const [state, setState] = useState<NightModeStatus>();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -36,7 +36,7 @@ export function NightModePanel() {
       setState(result);
       if (!result.success) setError(result.error || 'The lighting transaction could not be verified.');
     } catch { setError('The lighting request failed. The recovery snapshot is retained if the operation had started.'); }
-    finally { setBusy(false); }
+    finally { setBusy(false); onChanged?.(); }
   };
   return <PanelSection title="Night mode">
     <PanelSectionRow><ToggleField label="Night mode" checked={Boolean(state?.active)}

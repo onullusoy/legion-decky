@@ -52,12 +52,15 @@ const Content: FC = memo(() => {
       parent = parent.parentElement;
     }
   }, [page]);
+  // Night mode rewrites every light, so the toggles around it must be read again.
+  const [lightingRevision, setLightingRevision] = useState(0);
+  const reloadLighting = () => setLightingRevision(value => value + 1);
   useEffect(() => {
     if (!['fan', 'lighting', 'power', 'awakeLed', 'charge'].includes(page)) return;
     let active = true;
     getSettings().then(settings => { if (active) dispatch(setInitialState(settings)); }).catch(() => {});
     return () => { active = false; };
-  }, [page, dispatch]);
+  }, [page, lightingRevision, dispatch]);
   if (loading) return <PanelSection><PanelSectionRow><Field label="Status">Loading device settings…</Field></PanelSectionRow></PanelSection>;
   const navigate = (target: Page) => <PanelSectionRow key={target}>
     <ButtonItem layout="below" onClick={() => setPage(target)}>{TITLES[target]}</ButtonItem>
@@ -73,8 +76,8 @@ const Content: FC = memo(() => {
     case 'fan': content = <FanPanel />; break;
     case 'lighting': content = <>
       <PowerLedPanel />
-      <CommunityFeatures view="lighting" />
-      <NightModePanel />
+      <CommunityFeatures view="lighting" revision={lightingRevision} />
+      <NightModePanel onChanged={reloadLighting} />
     </>; break;
     case 'power': content = <><ChargePanel />{submenu(['automation', 'sleepHistory'])}</>; break;
     case 'controller': content = submenu(['touchpad', 'gyro']); break;
