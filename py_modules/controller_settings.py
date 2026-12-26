@@ -21,8 +21,10 @@ TRANSIENT_STATUS_KEYS = (
 def deep_merge(origin, destination):
     for k, v in origin.items():
         if isinstance(v, dict):
-            n = destination.setdefault(k, {})
-            deep_merge(v, n)
+            # A cleared value is stored as None; replace it instead of merging into it.
+            if not isinstance(destination.get(k), dict):
+                destination[k] = {}
+            deep_merge(v, destination[k])
         else:
             destination[k] = v
 
