@@ -19,6 +19,41 @@ Module._load = function (request, ...rest) {
 };
 const source = name => path.join(__dirname, '..', 'src', name);
 
+function pagesReloadSettings() {
+  let page;
+  let requests = 0;
+  let plugin;
+  const element = (type, props) => ({ type, props });
+  const component = { __esModule: true, default: () => null };
+  stubs = {
+    'react': { memo: value => value, useState: () => [page, () => {}], useRef: () => ({ current: null }),
+      useEffect: effect => { effect(); }, useLayoutEffect: () => {} },
+    'react/jsx-runtime': { jsx: element, jsxs: element, Fragment: 'fragment' },
+    'react-redux': { Provider: 'provider', useDispatch: () => () => {}, useSelector: () => false },
+    '@decky/ui': { staticClasses: {} },
+    '@decky/api': { definePlugin: factory => { plugin = factory; } },
+    './backend/utils': { getSettings: () => { requests++; return Promise.resolve({}); } },
+    './backend/currentGameIdListener': { currentGameIdListener: () => () => {} },
+    './redux-modules/store': { store: { dispatch: () => {} } },
+    './redux-modules/uiSlice': {},
+    './redux-modules/extraActions': { setInitialState: value => value },
+    '../assets/Icon.png': component
+  };
+  for (const name of ['PowerLedPanel', 'AcpiCallPanel', 'fan/FanPanel', 'ErrorBoundary', 'PowerLimitPanel',
+    'TemperatureReadout', 'OtaUpdates', 'CommunityFeatures', 'ChargePanel', 'ControllerPanel', 'AutomationPanel']) {
+    stubs[`./components/${name}`] = component;
+  }
+  require(source('index.tsx'));
+  const app = plugin().content.type();
+  const Content = app.props.children.type;
+  // These pages show toggles taken from the saved settings.
+  for (page of ['fan', 'lighting', 'power']) {
+    requests = 0;
+    Content();
+    assert.strictEqual(requests, 1, `opening "${page}" did not reload settings`);
+  }
+}
+
 async function reloadKeepsUnsavedFanEdit() {
   stubs = { '@decky/api': { call: () => Promise.resolve(true) } };
   const { configureStore } = require('@reduxjs/toolkit');
@@ -41,5 +76,5 @@ async function reloadKeepsUnsavedFanEdit() {
   assert.strictEqual(store.getState().fan.activeQuickProfile, '1', 'saved settings were not reloaded');
 }
 
-const tests = { reloadKeepsUnsavedFanEdit };
+const tests = { pagesReloadSettings, reloadKeepsUnsavedFanEdit };
 Promise.resolve(tests[process.argv[2]]()).catch(error => { console.error(error.message); process.exit(1); });

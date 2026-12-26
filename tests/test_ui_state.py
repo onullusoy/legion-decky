@@ -14,5 +14,8 @@ class UiStateTests(unittest.TestCase):
                                 capture_output=True, text=True, timeout=60)
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_settings_pages_reload_on_open(self):
+        self.run_scenario("pagesReloadSettings")
+
     def test_reload_keeps_unsaved_fan_edit(self):
         self.run_scenario("reloadKeepsUnsavedFanEdit")

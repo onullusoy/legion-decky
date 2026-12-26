@@ -53,7 +53,7 @@ const Content: FC = memo(() => {
     }
   }, [page]);
   useEffect(() => {
-    if (!['fan', 'awakeLed', 'charge'].includes(page)) return;
+    if (!['fan', 'lighting', 'power', 'awakeLed', 'charge'].includes(page)) return;
     let active = true;
     getSettings().then(settings => { if (active) dispatch(setInitialState(settings)); }).catch(() => {});
     return () => { active = false; };
